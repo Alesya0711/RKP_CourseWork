@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Отчет об активности — Memorizer')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container py-5">
+    <!-- Шапка -->
+    <div class="mb-4">
+        <h2 class="fw-bold text-white mb-1"><i class="bi bi-file-earmark-bar-graph me-2 text-info"></i>Активность пользователей</h2>
+        <p class="text-muted" style="color: #ffffff !important">Формирование выгрузок и просмотр сводной статистики за период</p>
+    </div>
+
+    <!-- Панель фильтров и экспорта -->
+    <div class="card p-4 border-0 shadow-lg glass-panel mb-4">
+        <form th:action="@{/admin/reports}" method="get">
+            <div class="row g-3 align-items-end">
+                <div class="col-6 col-md-3">
+                    <label for="from" class="form-label text-muted small fw-semibold mb-1" style="color: #ffffff !important">С ДАТЫ</label>
+                    <input type="date" id="from" name="from" class="form-control" th:value="${filter.from}">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="to" class="form-label text-muted small fw-semibold mb-1" style="color: #ffffff !important">ПО ДАТУ</label>
+                    <input type="date" id="to" name="to" class="form-control" th:value="${filter.to}">
+                </div>
+                <div class="col-12 col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Показать</button>
+                </div>
+
+                <!-- Кнопки экспорта -->
+                <div class="col-12 col-md-4 d-flex gap-2 justify-content-md-end border-start border-secondary border-opacity-25 ps-md-4 mt-3 mt-md-0">
+                    <a class="btn btn-outline-secondary flex-grow-1 flex-md-grow-0"
+                       th:href="@{/admin/reports/export/xlsx(from=${filter.from},to=${filter.to})}">
+                        <i class="bi bi-file-earmark-excel text-success me-1"></i> Excel
+                    </a>
+                    <a class="btn btn-outline-secondary flex-grow-1 flex-md-grow-0"
+                       th:href="@{/admin/reports/export/pdf(from=${filter.from},to=${filter.to})}">
+                        <i class="bi bi-file-earmark-pdf text-danger me-1"></i> PDF
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Таблица активности -->
+    <div class="card p-0 border-0 shadow-lg glass-panel overflow-hidden" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 1rem;">
+        <div class="table-responsive">
+            <table class="table table-borderless align-middle m-0 text-white" style="--bs-table-bg: transparent; --bs-table-color: #e2e8f0;">
+                <thead style="background: rgba(0, 0, 0, 0.3); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                <tr>
+                    <th class="text-light opacity-75 py-3 px-4 fw-semibold small text-uppercase">Пользователь</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase">Роль / Статус</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase text-end">Сессий</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase text-end">Ответов</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase text-end">Верных</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase text-end">Точность</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase text-end">XP / Серия</th>
+                    <th class="text-light opacity-75 py-3 px-4 fw-semibold small text-uppercase text-end">Последнее занятие</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}" style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">
+
+                    <!-- Пользователь -->
+                    <td class="py-3 px-4">
+                        <div class="fw-bold text-white mb-1" th:text="${r.username}">user</div>
+                        <div class="small" style="color: #94a3b8 !important;" th:text="${r.email}">mail</div>
+                    </td>
+
+                    <!-- Роль / Статус -->
+                    <td class="py-3">
+                        <span class="badge bg-purple bg-opacity-25 border border-purple mb-1 d-block"
+                              style="color: #c084fc; border-color: rgba(192, 132, 252, 0.3) !important; width: fit-content;" th:text="${r.role}">ROLE_USER</span>
+                        <span class="small fw-semibold" th:classappend="${r.active} ? 'text-success' : 'text-danger'">
+                            <i class="bi" th:classappend="${r.active} ? 'bi-check-circle' : 'bi-x-circle'"></i>
+                            <span th:text="${r.active} ? 'Активен' : 'Заблокирован'">да</span>
+                        </span>
+                    </td>
+
+                    <!-- Метрики -->
+                    <td class="text-end fw-semibold text-white py-3" th:text="${r.sessions}">0</td>
+                    <td class="text-end fw-semibold text-white py-3" th:text="${r.reviews}">0</td>
+                    <td class="text-end fw-bold text-success py-3" th:text="${r.correct}">0</td>
+                    <td class="text-end fw-bold text-info py-3 fs-6"><span th:text="${r.accuracy}">0</span>%</td>
+
+                    <!-- Опыт и серия -->
+                    <td class="text-end text-nowrap py-3">
+                        <span class="fw-bold me-2" style="color: #f59e0b !important;" title="Очки опыта"><i class="bi bi-lightning-fill"></i> <span th:text="${r.xpPoints}">0</span></span>
+                        <span class="text-danger fw-bold" title="Серия дней"><i class="bi bi-fire"></i> <span th:text="${r.streak}">0</span></span>
+                    </td>
+
+                    <!-- Последняя активность -->
+                    <td class="text-end small py-3 px-4" style="color: #94a3b8 !important;" th:text="${r.lastActivity}">—</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Заглушка при пустом списке -->
+        <div class="alert bg-dark bg-opacity-50 border border-secondary text-light opacity-75 text-center m-4" th:if="${#lists.isEmpty(rows)}">
+            <i class="bi bi-info-circle me-2"></i> За выбранный период активность не найдена.
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

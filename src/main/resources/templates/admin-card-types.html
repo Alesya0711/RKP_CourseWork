@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Типы карточек — Memorizer')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container py-5">
+    <!-- Системные уведомления -->
+    <div class="alert alert-success bg-opacity-25 border-0 text-white mb-4 shadow-sm" th:if="${message}">
+        <i class="bi bi-check-circle-fill me-2 text-success"></i>
+        <span th:text="${message}">Успешно</span>
+    </div>
+    <div class="alert alert-danger bg-opacity-25 border-0 text-white mb-4 shadow-sm" th:if="${error}">
+        <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>
+        <span th:text="${error}">Ошибка</span>
+    </div>
+
+    <!-- Шапка страницы -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold text-white mb-1">
+                <i class="bi bi-card-checklist me-2 text-purple" style="color: #c084fc;"></i>Типы карточек
+            </h2>
+            <p class="text-muted mb-0" style="color: #ffffff !important">Форматы обучающего контента и механики проверки</p>
+        </div>
+        <a th:href="@{/admin/card-types/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Добавить тип
+        </a>
+    </div>
+
+    <!-- Таблица типов -->
+    <div class="card p-0 border-0 shadow-lg glass-panel mb-3 overflow-hidden" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 1rem;">
+        <div class="table-responsive">
+            <table class="table table-borderless align-middle m-0 text-white" style="--bs-table-bg: transparent; --bs-table-color: #e2e8f0;">
+                <thead style="background: rgba(0, 0, 0, 0.3); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                <tr>
+                    <th class="text-light opacity-75 py-3 px-4 fw-semibold small text-uppercase">Название</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase text-center">Используется в карточках</th>
+                    <th class="text-light opacity-75 py-3 px-4 fw-semibold small text-uppercase text-end">Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${types}" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">
+                    <td class="py-3 px-4">
+                        <span class="fw-bold text-white" th:text="${t.name}">Тип</span>
+                        <span class="badge bg-secondary bg-opacity-25 border border-secondary ms-2" style="color: #94a3b8 !important;"
+                              th:if="${t.protectedType}">Встроенный</span>
+                    </td>
+                    <td class="text-center fw-bold py-3 fs-6" style="color: #06b6d4 !important;" th:text="${t.usage}">0</td>
+                    <td class="text-end text-nowrap py-3 px-4">
+                        <div class="d-inline-flex gap-2 justify-content-end" th:unless="${t.protectedType}">
+                            <a class="btn btn-sm btn-outline-light opacity-75" th:href="@{/admin/card-types/{id}/edit(id=${t.id})}" title="Изменить">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form class="m-0" th:action="@{/admin/card-types/{id}/delete(id=${t.id})}" method="post"
+                                  onsubmit="return confirm('Удалить тип?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                        <span class="small" style="color: #64748b !important;" th:if="${t.protectedType}"><i class="bi bi-lock-fill"></i> Изменение запрещено</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Подсказка -->
+    <p class="small text-muted" style="color: #ffffff !important">
+        <i class="bi bi-info-circle me-1" style="color: #ffffff !important"></i> Встроенные типы изменять и удалять нельзя: от них зависит работа сессии повторения. Новые типы ведут себя как обычная карточка «вопрос - ответ». Тип, который уже используется в карточках, удалить нельзя.
+    </p>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Пользователи — Memorizer')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container py-5">
+    <!-- Системные уведомления -->
+    <div class="alert border border-success text-center mb-4 shadow-sm" th:if="${message}" style="background: rgba(16, 185, 129, 0.1) !important; color: #34d399 !important;">
+        <i class="bi bi-check-circle-fill me-2"></i> <span th:text="${message}">Успешно</span>
+    </div>
+
+    <div class="alert border border-danger text-center mb-4 shadow-sm" th:if="${error}" style="background: rgba(239, 68, 68, 0.1) !important; color: #f87171 !important;">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> <span th:text="${error}">Ошибка</span>
+    </div>
+
+    <!-- Шапка -->
+    <div class="mb-4">
+        <h2 class="fw-bold text-white mb-1"><i class="bi bi-people me-2 text-info"></i>Управление пользователями</h2>
+        <p class="text-muted" style="color: #ffffff !important">Просмотр статистики, смена ролей и блокировка учетных записей</p>
+    </div>
+
+    <!-- Таблица пользователей -->
+    <div class="card p-0 border-0 shadow-lg glass-panel overflow-hidden" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 1rem;">
+        <div class="table-responsive">
+            <table class="table table-borderless align-middle m-0 text-white" style="--bs-table-bg: transparent; --bs-table-color: #e2e8f0;">
+                <thead style="background: rgba(0, 0, 0, 0.3); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                <tr>
+                    <th class="text-light opacity-75 py-3 px-4 fw-semibold small text-uppercase">Пользователь</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase">Роль</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase">Статус</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase text-end">XP</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase text-end">Серия</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase">Последнее занятие</th>
+                    <th class="text-light opacity-75 py-3 px-4 fw-semibold small text-uppercase text-end">Действие</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- Hover эффект и разделители строк -->
+                <tr th:each="u : ${users}" style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">
+
+                    <!-- Пользователь и email -->
+                    <td class="py-3 px-4">
+                        <div class="fw-bold text-white mb-1">
+                            <span th:text="${u.username}">user</span>
+                            <span class="badge bg-info bg-opacity-25 text-info border border-info ms-2" th:if="${u.id == currentUserId}">это вы</span>
+                        </div>
+                        <div class="small" style="color: #94a3b8 !important;" th:text="${u.email}">email</div>
+                    </td>
+
+                    <!-- Выпадающий список ролей -->
+                    <td class="py-3">
+                        <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="m-0">
+                            <select name="role" class="form-select form-select-sm bg-dark bg-opacity-50 text-white border-secondary shadow-none" style="width: 140px;"
+                                    th:disabled="${u.id == currentUserId}" onchange="this.form.submit()">
+                                <option class="text-dark" value="ROLE_USER" th:selected="${!u.admin}">Пользователь</option>
+                                <option class="text-dark" value="ROLE_ADMIN" th:selected="${u.admin}">Администратор</option>
+                            </select>
+                        </form>
+                    </td>
+
+                    <!-- Статус активности -->
+                    <td class="py-3">
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success px-2 py-1" th:if="${u.active}">Активен</span>
+                        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger px-2 py-1" th:unless="${u.active}">Заблокирован</span>
+                    </td>
+
+                    <!-- Метрики геймификации -->
+                    <td class="text-end fw-bold py-3" style="color: #c084fc !important;" th:text="${u.xpPoints}">0</td>
+                    <td class="text-end fw-bold text-warning py-3" th:text="${u.streak}">0</td>
+
+                    <!-- Последняя активность -->
+                    <td class="py-3 small" style="color: #94a3b8 !important;" th:text="${u.lastActivity}">—</td>
+
+                    <!-- Кнопки действий -->
+                    <td class="text-end text-nowrap">
+                        <!-- Кнопка вызова окна сброса пароля -->
+                        <button type="button" class="btn btn-sm btn-outline-info me-1"
+                                data-bs-toggle="modal" th:data-bs-target="'#resetPwdModal' + ${u.id}">
+                            <i class="bi bi-key"></i>
+                        </button>
+
+                        <!-- Существующие формы блокировки (ваш текущий код) -->
+                        <form th:if="${u.active}" th:action="@{/admin/users/{id}/block(id=${u.id})}" method="post" class="m-0 d-inline" onsubmit="return confirm('Заблокировать пользователя? Он будет сразу отключён от системы.')">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary text-danger" th:disabled="${u.id == currentUserId}">
+                                <i class="bi bi-slash-circle me-1"></i>Блок
+                            </button>
+                        </form>
+                        <form th:unless="${u.active}" th:action="@{/admin/users/{id}/unblock(id=${u.id})}" method="post" class="m-0 d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary text-success">
+                                <i class="bi bi-check-circle me-1"></i>Разблок
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div th:replace="~{password-form :: resetPasswordModals}"></div>
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

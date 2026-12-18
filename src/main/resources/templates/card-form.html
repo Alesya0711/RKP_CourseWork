@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card p-4 p-md-5 border-0 shadow-lg">
+                <!-- Заголовок формы -->
+                <div class="d-flex align-items-center mb-4">
+                    <div class="p-3 rounded-circle me-3" style="background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.3);">
+                        <i class="bi bi-card-heading fs-3 text-info"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-white mb-0" th:text="${pageTitle}">Карточка</h3>
+                        <p class="text-muted small mb-0" style="color: #ffffff !important">Создание или редактирование учебной карточки</p>
+                    </div>
+                </div>
+
+                <!-- Форма -->
+                <form th:action="@{${formAction}}" th:object="${form}" method="post" novalidate>
+                    <input type="hidden" th:field="*{deckId}">
+
+                    <!-- Тип карточки -->
+                    <div class="mb-3 text-start">
+                        <label for="cardTypeId" class="form-label text-muted small fw-semibold" style="color: #ffffff !important">ТИП КАРТОЧКИ</label>
+                        <select id="cardTypeId" th:field="*{cardTypeId}" class="form-select"
+                                th:classappend="${#fields.hasErrors('cardTypeId')} ? 'is-invalid'">
+                            <option th:each="t : ${cardTypes}" th:value="${t.id}" th:text="${t.name}"
+                                    th:attr="data-typed=${t.name == typedName}">Тип</option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('cardTypeId')}" th:errors="*{cardTypeId}"></div>
+                    </div>
+
+                    <!-- Вопрос -->
+                    <div class="mb-3 text-start">
+                        <label for="question" class="form-label text-muted small fw-semibold" style="color: #ffffff !important">ВОПРОС (ЛИЦЕВАЯ СТОРОНА)</label>
+                        <textarea id="question" th:field="*{question}" class="form-control" rows="2" required
+                                  placeholder="Что нужно вспомнить..."
+                                  th:classappend="${#fields.hasErrors('question')} ? 'is-invalid'"></textarea>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('question')}" th:errors="*{question}"></div>
+                    </div>
+
+                    <!-- Ответ -->
+                    <div class="mb-3 text-start">
+                        <label for="answer" class="form-label text-muted small fw-semibold" style="color: #ffffff !important">ОТВЕТ (ОБРАТНАЯ СТОРОНА)</label>
+                        <textarea id="answer" th:field="*{answer}" class="form-control" rows="2" required
+                                  placeholder="Правильный ответ..."
+                                  th:classappend="${#fields.hasErrors('answer')} ? 'is-invalid'"></textarea>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('answer')}" th:errors="*{answer}"></div>
+                    </div>
+
+                    <!-- Эталонный ответ (Динамический блок) -->
+                    <div class="mb-3 text-start" id="expectedBlock">
+                        <label for="expectedAnswer" class="form-label text-muted small fw-semibold" style="color: #ffffff !important">ЭТАЛОННЫЙ ОТВЕТ ДЛЯ АВТОПРОВЕРКИ</label>
+                        <input type="text" id="expectedAnswer" th:field="*{expectedAnswer}" class="form-control"
+                               placeholder="Точное совпадение строки"
+                               th:classappend="${#fields.hasErrors('expectedAnswer')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('expectedAnswer')}" th:errors="*{expectedAnswer}"></div>
+                        <div class="form-text text-secondary small mt-1"><i class="bi bi-info-circle me-1"></i>Нужен только для карточек с вводом ответа.</div>
+                    </div>
+
+                    <!-- Теги -->
+                    <div class="mb-4 text-start">
+                        <label for="tags" class="form-label text-muted small fw-semibold" style="color: #ffffff !important">ТЕГИ (ЧЕРЕЗ ЗАПЯТУЮ)</label>
+                        <input type="text" id="tags" th:field="*{tags}" class="form-control"
+                               placeholder="Например: важное, глаголы, 1 курс"
+                               th:classappend="${#fields.hasErrors('tags')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('tags')}" th:errors="*{tags}"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-3 pt-3 border-top border-secondary border-opacity-25">
+                        <a th:href="${form.deckId != null} ? @{/decks/{id}(id=${form.deckId})} : @{/decks}" class="btn btn-outline-secondary px-4">Отмена</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check2-circle me-1"></i> Сохранить
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+
+<!-- Скрипт для скрытия/показа эталонного ответа -->
+<script>
+    (function () {
+        var select = document.getElementById('cardTypeId');
+        var block = document.getElementById('expectedBlock');
+        function toggle() {
+            var option = select.options[select.selectedIndex];
+            // Показываем блок только если атрибут data-typed равен 'true'
+            block.style.display = option && option.getAttribute('data-typed') === 'true' ? '' : 'none';
+        }
+        select.addEventListener('change', toggle);
+        toggle();
+    })();
+</script>
+</body>
+</html>

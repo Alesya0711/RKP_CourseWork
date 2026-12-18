@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Статистика обучения — Memorizer')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container py-5">
+    <!-- Шапка -->
+    <div class="mb-4">
+        <h2 class="fw-bold text-white mb-1"><i class="bi bi-graph-up-arrow me-2 text-info"></i>Статистика обучения</h2>
+        <p class="text-muted" style="color: #ffffff !important">Аналитика вашей успеваемости, динамика по дням и состояние памяти</p>
+    </div>
+
+    <!-- Панель фильтров и экспорта -->
+    <div class="card p-4 border-0 shadow-lg glass-panel mb-4">
+        <form th:action="@{/stats}" method="get">
+            <div class="row g-3 align-items-end">
+                <div class="col-6 col-md-2">
+                    <label for="from" class="form-label text-muted small fw-semibold mb-1" style="color: #ffffff !important">С ДАТЫ</label>
+                    <input type="date" id="from" name="from" class="form-control" th:value="${filter.from}">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label for="to" class="form-label text-muted small fw-semibold mb-1" style="color: #ffffff !important">ПО ДАТУ</label>
+                    <input type="date" id="to" name="to" class="form-control" th:value="${filter.to}">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="deckId" class="form-label text-muted small fw-semibold mb-1" style="color: #ffffff !important">КОЛОДА</label>
+                    <select id="deckId" name="deckId" class="form-select">
+                        <option value="">Все колоды</option>
+                        <option th:each="d : ${report.deckOptions}" th:value="${d.id}" th:text="${d.title}"
+                                th:selected="${filter.deckId != null and filter.deckId == d.id}">Колода</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="tag" class="form-label text-muted small fw-semibold mb-1" style="color: #ffffff !important">ТЕГ</label>
+                    <select id="tag" name="tag" class="form-select">
+                        <option value="">Все теги</option>
+                        <option th:each="t : ${report.tagOptions}" th:value="${t}" th:text="${t}"
+                                th:selected="${filter.tag != null and filter.tag == t}">тег</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-2">
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="bi bi-funnel me-1"></i>Показать
+                    </button>
+                </div>
+
+                <!-- Кнопки экспорта (передают текущие параметры фильтра) -->
+                <div class="col-12 mt-3 pt-3 border-top border-secondary border-opacity-25 d-flex gap-2 justify-content-end">
+                    <a class="btn btn-outline-secondary btn-sm px-3"
+                       th:href="@{/stats/export/xlsx(from=${filter.from},to=${filter.to},deckId=${filter.deckId},tag=${filter.tag})}">
+                        <i class="bi bi-file-earmark-excel text-success me-1"></i> Скачать Excel
+                    </a>
+                    <a class="btn btn-outline-secondary btn-sm px-3"
+                       th:href="@{/stats/export/pdf(from=${filter.from},to=${filter.to},deckId=${filter.deckId},tag=${filter.tag})}">
+                        <i class="bi bi-file-earmark-pdf text-danger me-1"></i> Скачать PDF
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Ключевые метрики (4 карточки) -->
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="glass-panel p-4 h-100 text-center">
+                <h2 class="text-white fw-bold mb-1" th:text="${report.totalReviews}">0</h2>
+                <span class="text-muted small fw-bold" style="color: #ffffff !important">ОТВЕТОВ ЗА ПЕРИОД</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-panel p-4 h-100 text-center">
+                <h2 class="text-info fw-bold mb-1"><span th:text="${report.accuracy}">0</span>%</h2>
+                <span class="text-muted small fw-bold" style="color: #ffffff !important">ТОЧНОСТЬ (ВЕРНЫХ: <span class="text-success" th:text="${report.correctReviews}">0</span>)</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-panel p-4 h-100 text-center">
+                <h2 class="text-purple fw-bold mb-1" style="color: #c084fc;" th:text="${report.sessions}">0</h2>
+                <span class="text-muted small fw-bold" style="color: #ffffff !important">СЕССИЙ ПРОВЕДЕНО</span>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-panel p-4 h-100 text-center">
+                <h2 class="text-warning fw-bold mb-1" th:text="${report.activeDays}">0</h2>
+                <span class="text-muted small fw-bold" style="color: #ffffff !important">ДНЕЙ С ЗАНЯТИЯМИ</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- График Chart.js -->
+    <div class="card p-4 border-0 shadow-lg glass-panel mb-4">
+        <h5 class="text-white fw-bold mb-3"><i class="bi bi-bar-chart-line text-info me-2"></i>Динамика по дням</h5>
+        <div>
+            <canvas id="dailyChart" height="90"></canvas>
+        </div>
+    </div>
+
+    <!-- Состояние карточек и Аналитика по колодам -->
+    <div class="row g-4">
+        <!-- Состояние карточек (Прогресс-бар) -->
+        <div class="col-md-6">
+            <div class="card p-4 p-md-5 border-0 shadow-lg glass-panel h-100" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+                <h4 class="text-white fw-bold mb-2">Состояние карточек (<span th:text="${report.cardsTotal}">0</span>)</h4>
+                <p class="small mb-4" style="color: #e2e8f0 !important;">Полностью выучено: <strong class="text-success" th:text="${report.learnedPercent} + '%'">0%</strong></p>
+
+                <div class="progress mb-4" style="height: 24px; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);" th:if="${report.cardsTotal > 0}">
+                    <!-- Новые (Серый/Голубой) -->
+                    <div class="progress-bar fw-bold" style="background-color: #64748b;" th:styleappend="'width: ' + ${report.cardsNew * 100 / report.cardsTotal} + '%'" th:text="${report.cardsNew}">0</div>
+                    <!-- Изучаются (Желтый) -->
+                    <div class="progress-bar fw-bold text-dark" style="background-color: #f59e0b;" th:styleappend="'width: ' + ${report.cardsLearning * 100 / report.cardsTotal} + '%'" th:text="${report.cardsLearning}">0</div>
+                    <!-- Выучены (Зеленый) -->
+                    <div class="progress-bar fw-bold" style="background-color: #10b981;" th:styleappend="'width: ' + ${report.cardsReview * 100 / report.cardsTotal} + '%'" th:text="${report.cardsReview}">0</div>
+                </div>
+
+                <!-- Легенда -->
+                <div class="d-flex justify-content-between small px-2">
+                    <span class="badge" style="background-color: rgba(100, 116, 139, 0.2); color: #e2e8f0; border: 1px solid rgba(100, 116, 139, 0.5);">Новые</span>
+                    <span class="badge" style="background-color: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5);">Изучаются</span>
+                    <span class="badge" style="background-color: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5);">Выучены</span>
+                </div>
+
+                <!-- Заглушка (исправленный фон) -->
+                <div class="alert bg-dark bg-opacity-50 border border-secondary text-light opacity-75 text-center mt-4 mb-0" th:if="${report.cardsTotal == 0}">
+                    <i class="bi bi-info-circle me-2"></i>Нет карточек по выбранному фильтру.
+                </div>
+            </div>
+        </div>
+
+        <!-- Аналитика по колодам (Таблица) -->
+        <div class="col-md-6">
+            <div class="card p-0 border-0 shadow-lg glass-panel h-100 overflow-hidden" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 1rem;">
+                <div class="p-4 p-md-5 pb-3">
+                    <h4 class="text-white fw-bold mb-0">Статистика по колодам</h4>
+                </div>
+
+                <!-- Заглушка (исправленный фон) -->
+                <div class="alert bg-dark bg-opacity-50 border border-secondary text-light opacity-75 text-center mx-4 mb-4" th:if="${#lists.isEmpty(report.byDeck)}">
+                    <i class="bi bi-info-circle me-2"></i>За выбранный период ответов нет.
+                </div>
+
+                <div class="table-responsive" th:unless="${#lists.isEmpty(report.byDeck)}">
+                    <!-- Убран класс bg-white, добавлено --bs-table-bg -->
+                    <table class="table table-borderless align-middle m-0 text-white" style="--bs-table-bg: transparent; --bs-table-color: #e2e8f0;">
+                        <thead style="background: rgba(0, 0, 0, 0.3); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                        <tr>
+                            <th class="text-light opacity-75 py-3 px-4 fw-semibold small text-uppercase">Колода</th>
+                            <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase text-end">Ответов</th>
+                            <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase text-end">Верных</th>
+                            <th class="text-light opacity-75 py-3 px-4 fw-semibold small text-uppercase text-end">Точность</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!-- Hover эффект и разделители -->
+                        <tr th:each="d : ${report.byDeck}" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">
+                            <td class="fw-bold text-white py-3 px-4" th:text="${d.deckTitle}">Колода</td>
+                            <td class="text-end py-3" style="color: #94a3b8 !important;" th:text="${d.reviews}">0</td>
+                            <td class="text-end text-success fw-bold py-3" th:text="${d.correct}">0</td>
+                            <td class="text-end fw-bold text-info py-3 px-4 fs-6"><span th:text="${d.accuracy}">0</span>%</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+
+<!-- Chart.js Скрипт (Сохранен оригинальный инлайн-рендеринг Thymeleaf) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    (function () {
+        // Thymeleaf SpEL Collection Projection
+        var labels = /*[[${report.daily.![label]}]]*/ [];
+        var reviews = /*[[${report.daily.![reviews]}]]*/ [];
+        var correct = /*[[${report.daily.![correct]}]]*/ [];
+
+        // Настройка цветов для темной неоновой темы
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.borderColor = 'rgba(147, 112, 219, 0.15)';
+
+        new Chart(document.getElementById('dailyChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Всего ответов',
+                        data: reviews,
+                        backgroundColor: 'rgba(168, 85, 247, 0.6)', // Неоновый фиолетовый
+                        borderColor: '#a855f7',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Верных ответов',
+                        data: correct,
+                        backgroundColor: 'rgba(6, 182, 212, 0.6)', // Неоновый голубой
+                        borderColor: '#06b6d4',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#e2e8f0',
+                            font: { family: "'Plus Jakarta Sans', sans-serif" }
+                        }
+                    }
+                }
+            }
+        });
+    })();
+</script>
+</body>
+</html>

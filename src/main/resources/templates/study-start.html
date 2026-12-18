@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Повторение — Memorizer')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container py-5 my-auto">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- Системные уведомления -->
+            <div class="alert alert-success bg-opacity-25 border-0 text-white mb-4 shadow-sm text-center" th:if="${message}">
+                <i class="bi bi-check-circle-fill me-2 text-success"></i><span th:text="${message}">Сообщение</span>
+            </div>
+
+            <div class="card p-5 border-0 text-center shadow-lg glass-panel" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+                <div class="d-inline-flex p-3 rounded-circle mb-3 mx-auto" style="background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.3);">
+                    <i class="bi bi-play-circle-fill display-4 text-info"></i>
+                </div>
+
+                <h2 class="text-white fw-bold mb-2">Тренировка памяти</h2>
+                <p class="text-light opacity-75 mb-4">Интервальный алгоритм подготовил для вас материалы на сегодня.</p>
+
+                <!-- Статистика перед стартом -->
+                <div class="d-flex justify-content-center gap-4 mb-4">
+                    <div>
+                        <div class="display-6 text-warning fw-bold mb-1" th:text="${overview.dueCount}">0</div>
+                        <div class="text-light opacity-75 small fw-semibold text-uppercase">К  повторению</div>
+                    </div>
+                    <div class="border-start border-secondary opacity-50"></div>
+                    <div>
+                        <div class="display-6 text-info fw-bold mb-1" th:text="${overview.newCount}">0</div>
+                        <div class="text-light opacity-75 small fw-semibold text-uppercase">Новых  сегодня</div>
+                    </div>
+                </div>
+
+                <!-- Кнопка старта (если есть карточки) -->
+                <form th:action="@{/study/start}" method="post" th:if="${overview.dueCount + overview.newCount > 0}">
+                    <button type="submit" class="btn btn-primary btn-lg w-100 py-3 fw-bold">
+                        <i class="bi bi-lightning-charge me-1"></i> Начать сессию
+                    </button>
+                </form>
+
+                <!-- Заглушка, если учить нечего -->
+                <div class="alert bg-dark bg-opacity-50 border border-secondary mb-0 p-4" th:if="${overview.dueCount + overview.newCount == 0}">
+                    <i class="bi bi-emoji-sunglasses fs-3 text-info mb-2 d-block"></i>
+                    <h6 class="text-white fw-bold">Сейчас повторять нечего!</h6>
+                    <p class="text-light opacity-75 small mb-3">Вы отлично поработали. Добавьте карточки в свои колоды или изучите каталог.</p>
+                    <a th:href="@{/decks/public}" class="btn btn-outline-info btn-sm">Перейти к публичным колодам</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

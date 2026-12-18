@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Вход в систему — Memorizer')}"></head>
+<body>
+
+
+<main class="container py-5 my-auto">
+    <div class="row justify-content-center">
+        <div class="col-11 col-sm-9 col-md-6 col-lg-5">
+            <div class="card p-4 p-md-5 border-0 shadow-lg">
+                <!-- Заголовок и иконка -->
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 auth-icon-wrapper">
+                        <i class="bi bi-box-arrow-in-right fs-2 text-info"></i>
+                    </div>
+                    <h2 class="fw-bold text-white mb-2">Авторизация</h2>
+                    <p class="auth-subtitle mb-0">Войдите, чтобы продолжить обучение</p>
+                </div>
+
+                <!-- Ошибки / Уведомления -->
+                <div th:if="${param.error}" class="alert border border-danger text-center mb-4 shadow-sm" style="background: rgba(239, 68, 68, 0.1) !important; color: #f87171 !important;">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> Неверный логин или пароль.
+                </div>
+                <div th:if="${param.logout}" class="alert border border-info text-center mb-4 shadow-sm" style="background: rgba(6, 182, 212, 0.1) !important; color: #22d3ee !important;">
+                    <i class="bi bi-info-circle-fill me-2"></i> Вы успешно вышли из системы.
+                </div>
+
+                <!-- Форма входа -->
+                <form th:action="@{/login}" method="post">
+                    <!-- Логин -->
+                    <div class="mb-3 text-start">
+                        <label class="form-label auth-label">ИМЯ ПОЛЬЗОВАТЕЛЯ</label>
+                        <div class="auth-input-wrapper">
+                            <i class="bi bi-person auth-input-icon"></i>
+                            <input type="text" name="username" class="form-control auth-input" placeholder="Введите логин" required autofocus autocomplete="username">
+                        </div>
+                    </div>
+
+                    <!-- Пароль -->
+                    <div class="mb-4 text-start">
+                        <label class="form-label auth-label">ПАРОЛЬ</label>
+                        <div class="auth-input-wrapper">
+                            <i class="bi bi-key auth-input-icon"></i>
+                            <input type="password" name="password" class="form-control auth-input" placeholder="••••••••" required autocomplete="current-password">
+                        </div>
+                    </div>
+
+                    <!-- Кнопка входа -->
+                    <button type="submit" class="btn btn-primary w-100 py-3 mb-4">
+                        <i class="bi bi-door-open me-2"></i> Войти
+                    </button>
+
+                    <!-- Ссылка на регистрацию -->
+                    <div class="text-center">
+                        <span class="auth-footer-text">Нет учетной записи? </span>
+                        <a th:href="@{/register}" class="auth-link fw-semibold">Зарегистрироваться</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

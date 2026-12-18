@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Администрирование — Memorizer')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container py-5">
+    <!-- Системные уведомления -->
+    <div class="alert alert-success bg-opacity-25 border-0 text-white mb-4 shadow-sm" th:if="${message}">
+        <i class="bi bi-check-circle-fill me-2 text-success"></i>
+        <span th:text="${message}">Успешно</span>
+    </div>
+    <div class="alert alert-danger bg-opacity-25 border-0 text-white mb-4 shadow-sm" th:if="${error}">
+        <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>
+        <span th:text="${error}">Ошибка</span>
+    </div>
+
+    <div class="mb-4">
+        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger px-3 py-1 mb-2">Администрирование</span>
+        <h1 class="fw-bold text-white mb-1"><i class="bi bi-shield-lock me-2 text-info"></i>Центр управления</h1>
+        <p class="text-muted" style="color: #ffffff !important">Системные настройки, пользователи, отчеты и глобальные колоды</p>
+    </div>
+
+    <!-- Сетка 3x2 -->
+    <div class="row g-4">
+        <!-- Пользователи -->
+        <div class="col-md-6 col-lg-4">
+            <a th:href="@{/admin/users}" class="card p-4 text-decoration-none h-100 glass-panel">
+                <i class="bi bi-people display-5 text-info mb-3"></i>
+                <h4 class="text-white fw-bold mb-1">Пользователи</h4>
+                <p class="text-muted small mb-0" style="color: #ffffff !important">Блокировка и разблокировка учётных записей, смена ролей.</p>
+            </a>
+        </div>
+
+        <!-- Типы карточек -->
+        <div class="col-md-6 col-lg-4">
+            <a th:href="@{/admin/card-types}" class="card p-4 text-decoration-none h-100 glass-panel">
+                <i class="bi bi-card-checklist display-5 text-purple mb-3" style="color: #c084fc;"></i>
+                <h4 class="text-white fw-bold mb-1">Типы карточек</h4>
+                <p class="text-muted small mb-0" style="color: #ffffff !important">Справочник типов карточек и алгоритмов проверки.</p>
+            </a>
+        </div>
+
+        <!-- Достижения -->
+        <div class="col-md-6 col-lg-4">
+            <a th:href="@{/admin/achievements}" class="card p-4 text-decoration-none h-100 glass-panel">
+                <i class="bi bi-trophy display-5 text-warning mb-3"></i>
+                <h4 class="text-white fw-bold mb-1">Достижения</h4>
+                <p class="text-muted small mb-0" style="color: #ffffff !important">Справочник достижений: условие и порог получения.</p>
+            </a>
+        </div>
+
+        <!-- Системные колоды -->
+        <div class="col-md-6 col-lg-4">
+            <a th:href="@{/decks/new}" class="card p-4 text-decoration-none h-100 glass-panel">
+                <i class="bi bi-journal-plus display-5 text-primary mb-3"></i>
+                <h4 class="text-white fw-bold mb-1">Системные колоды</h4>
+                <p class="text-muted small mb-0" style="color: #ffffff !important">Создайте колоду и отметьте «Системная»: она станет доступна всем пользователям.</p>
+            </a>
+        </div>
+
+        <!-- Отчеты -->
+        <div class="col-md-6 col-lg-4">
+            <a th:href="@{/admin/reports}" class="card p-4 text-decoration-none h-100 glass-panel">
+                <i class="bi bi-file-earmark-bar-graph display-5 text-success mb-3"></i>
+                <h4 class="text-white fw-bold mb-1">Отчёты об активности</h4>
+                <p class="text-muted small mb-0" style="color: #ffffff !important">Активность пользователей за период, выгрузка в Excel и PDF.</p>
+            </a>
+        </div>
+
+        <!-- Напоминания -->
+        <div class="col-md-6 col-lg-4">
+            <a th:href="@{/admin/reminders}" class="card p-4 text-decoration-none h-100 glass-panel">
+                <i class="bi bi-envelope-paper display-5 text-danger mb-3"></i>
+                <h4 class="text-white fw-bold mb-1">Напоминания</h4>
+                <p class="text-muted small mb-0" style="color: #ffffff !important">Рассылка напоминаний на e-mail, ручной запуск службы.</p>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

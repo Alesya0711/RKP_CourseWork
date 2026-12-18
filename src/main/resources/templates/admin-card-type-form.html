@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card p-4 p-md-5 border-0 shadow-lg">
+                <!-- Заголовок формы -->
+                <div class="d-flex align-items-center mb-4">
+                    <div class="p-3 rounded-circle me-3" style="background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.3);">
+                        <i class="bi bi-card-checklist fs-3 text-purple" style="color: #c084fc;"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-white mb-0" th:text="${pageTitle}">Тип карточки</h3>
+                        <p class="text-muted small mb-0" style="color: #ffffff !important">Формат обучающего контента</p>
+                    </div>
+                </div>
+
+                <!-- Форма -->
+                <form th:action="@{${formAction}}" th:object="${form}" method="post" novalidate>
+
+                    <div class="mb-4 text-start">
+                        <label for="name" class="form-label text-muted small fw-semibold" style="color: #ffffff !important">НАЗВАНИЕ</label>
+                        <input type="text" id="name" th:field="*{name}" class="form-control" maxlength="30" required
+                               placeholder="Например: Ввод текста"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                        <!-- Сообщение об ошибке валидации -->
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-3 pt-3 border-top border-secondary border-opacity-25">
+                        <a th:href="@{/admin/card-types}" class="btn btn-outline-secondary px-4">Отмена</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check2-circle me-1"></i> Сохранить
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

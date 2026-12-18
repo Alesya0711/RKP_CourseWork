@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Мой профиль — Memorizer')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container py-5">
+    <!-- Системные уведомления -->
+    <div class="alert alert-success bg-opacity-25 border-0 text-white mb-4 shadow-sm" th:if="${message}">
+        <i class="bi bi-check-circle-fill me-2 text-success"></i>
+        <span th:text="${message}">Успешно</span>
+    </div>
+    <div class="alert alert-danger bg-opacity-25 border-0 text-white mb-4 shadow-sm" th:if="${error}">
+        <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>
+        <span th:text="${error}">Ошибка</span>
+    </div>
+
+    <!-- Заголовок профиля -->
+    <div class="d-flex align-items-center mb-4">
+        <div class="p-3 rounded-circle me-3" style="background: rgba(124, 58, 237, 0.15); border: 1px solid rgba(124, 58, 237, 0.3);">
+            <i class="bi bi-person-circle fs-2 text-info"></i>
+        </div>
+        <div>
+            <h2 class="fw-bold text-white mb-0">Профиль: <span th:text="${profile.username}" class="text-info">user</span></h2>
+            <p class="text-muted small mb-0" style="color: #ffffff !important">Ваша статистика, настройки и достижения</p>
+        </div>
+    </div>
+
+    <!-- Статистика (3 карточки) -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="glass-panel p-4 text-center h-100">
+                <h2 class="text-warning fw-bold mb-1"><i class="bi bi-fire me-1"></i><span th:text="${profile.currentStreak}">0</span></h2>
+                <span class="text-muted small fw-bold" style="color: #ffffff !important">СЕРИЯ (ДНЕЙ ПОДРЯД)</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-panel p-4 text-center h-100">
+                <h2 class="text-danger fw-bold mb-1"><i class="bi bi-calendar-heart me-1"></i><span th:text="${profile.longestStreak}">0</span></h2>
+                <span class="text-muted small fw-bold" style="color: #ffffff !important">РЕКОРДНАЯ СЕРИЯ</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-panel p-4 text-center h-100">
+                <h2 class="text-purple fw-bold mb-1" style="color: #c084fc;"><i class="bi bi-lightning-charge-fill me-1"></i><span th:text="${profile.xpPoints}">0</span></h2>
+                <span class="text-muted small fw-bold" style="color: #ffffff !important">ОЧКИ ОПЫТА (XP)</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Левая колонка: Достижения -->
+        <div class="col-lg-6">
+            <div class="card p-4 border-0 shadow-lg glass-panel h-100">
+                <h4 class="text-white fw-bold mb-4"><i class="bi bi-trophy text-warning me-2"></i>Достижения</h4>
+
+                <div class="d-flex flex-column gap-3">
+                    <div th:each="a : ${profile.achievements}" class="p-3 rounded-3 d-flex align-items-center gap-3 transition-all"
+                         th:style="${a.earned} ? 'background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3);' : 'background: rgba(255,255,255,0.05);'">
+                        <div class="fs-3" th:classappend="${a.earned} ? 'text-warning' : 'text-muted'" >
+                            <i class="bi" th:classappend="${a.earned} ? 'bi-award-fill' : 'bi-lock-fill'" style="color: #ffffff !important"></i>
+                        </div>
+                        <div>
+                            <h6 class="text-white fw-semibold mb-1" style="color: #ffffff !important" th:text="${a.title}">Название</h6>
+                            <p class="text-muted small mb-0" style="color: #ffffff !important" th:text="${a.description}">Описание</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка: Настройки профиля -->
+        <div class="col-lg-6">
+            <div class="card p-4 border-0 shadow-lg glass-panel h-100">
+                <h4 class="text-white fw-bold mb-4"><i class="bi bi-gear text-info me-2"></i>Настройки</h4>
+
+                <form th:action="@{/profile}" th:object="${form}" method="post" novalidate>
+
+                    <div class="mb-3 text-start">
+                        <label for="email" class="form-label text-muted small fw-semibold" style="color: #ffffff !important">E-MAIL</label>
+                        <input type="email" id="email" th:field="*{email}" class="form-control" required
+                               placeholder="user@example.com"
+                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+
+                    <div class="mb-4 text-start">
+                        <label for="dailyNewCards" class="form-label text-muted small fw-semibold" style="color: #ffffff !important">НОВЫХ КАРТОЧЕК ЗА СЕССИЮ</label>
+                        <input type="number" id="dailyNewCards" th:field="*{dailyNewCards}" class="form-control" min="1" max="200"
+                               th:classappend="${#fields.hasErrors('dailyNewCards')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('dailyNewCards')}" th:errors="*{dailyNewCards}"></div>
+                    </div>
+
+                    <div class="form-check form-switch mb-3 text-start">
+                        <input type="checkbox" id="remindersEnabled" th:field="*{remindersEnabled}" class="form-check-input border-info">
+                        <label for="remindersEnabled" class="form-check-label text-white">Присылать напоминания на e-mail</label>
+                    </div>
+
+                    <div class="mb-4 text-start">
+                        <label for="reminderTime" class="form-label text-muted small fw-semibold" style="color: #ffffff !important">ВРЕМЯ НАПОМИНАНИЯ (МОСКВА)</label>
+                        <input type="time" id="reminderTime" th:field="*{reminderTime}" class="form-control"
+                               th:classappend="${#fields.hasErrors('reminderTime')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('reminderTime')}" th:errors="*{reminderTime}"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 mb-4">
+                        <i class="bi bi-check2-circle me-1"></i> Сохранить
+                    </button>
+                </form>
+
+                <hr class="border-secondary border-opacity-25 my-0 mb-4">
+
+                <!-- Тестовое уведомление -->
+                <form th:action="@{/profile/test-reminder}" method="post">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
+                        <i class="bi bi-envelope-paper me-1"></i> Отправить тестовое письмо мне
+                    </button>
+                    <div class="form-text text-secondary small text-center mt-2">
+                        Проверьте, что напоминания доходят до вашей почты.
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Повторение — Memorizer')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<style>
+    .fade-in { animation: fadeIn 0.4s ease-in-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <!-- Системные уведомления -->
+            <div th:if="${message}" class="alert border border-success text-center mb-3 shadow-sm"
+                 style="background: rgba(16, 185, 129, 0.1) !important; color: #34d399 !important;">
+                <i class="bi bi-check-circle-fill me-2"></i><span th:text="${message}">Сообщение</span>
+            </div>
+
+            <!-- Результат предыдущего ответа -->
+            <div th:if="${lastResultText}" class="alert border text-center mb-4 shadow-sm"
+                 th:classappend="${lastResultOk} ? 'border-success' : 'border-warning'"
+                 th:style="${lastResultOk} ? 'background: rgba(16, 185, 129, 0.1) !important; color: #34d399 !important;' : 'background: rgba(245, 158, 11, 0.1) !important; color: #fbbf24 !important;'">
+                <span th:text="${lastResultText}">Результат</span>
+            </div>
+
+            <!-- Прогресс-бар текущей сессии -->
+            <div class="d-flex justify-content-between text-light opacity-75 mb-2 small fw-semibold">
+                <span>Колода: <span class="text-info fw-bold" th:text="${card.deckTitle}">Колода</span></span>
+                <span>Карточка <span class="text-white fw-bold" th:text="${card.number}">1</span> из <span class="text-white fw-bold" th:text="${card.total}">10</span></span>
+            </div>
+            <div class="progress mb-4" style="height: 6px; background: rgba(255,255,255,0.08); border-radius: 10px;">
+                <div class="progress-bar" role="progressbar"
+                     th:style="'width: ' + ${(card.number - 1) * 100 / card.total} + '%; background: linear-gradient(90deg, #4f46e5, #06b6d4); border-radius: 10px;'">
+                </div>
+            </div>
+
+            <!-- Основная флип-карточка -->
+            <div class="card p-4 p-md-5 border-0 text-center shadow-lg glass-panel" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+
+                <h2 class="text-white fw-bold mb-5" th:text="${card.question}">Вопрос карточки</h2>
+
+                <!-- 1. Карточка с вводом ответа (Автопроверка) -->
+                <div th:if="${card.typed}" class="w-100 mx-auto" style="max-width: 480px;">
+                    <form th:action="@{/study/answer}" method="post">
+                        <input type="hidden" name="cardId" th:value="${card.cardId}">
+                        <input type="text" name="input" class="form-control text-center fs-5 mb-4 p-3 bg-dark text-white border-info shadow-none"
+                               placeholder="Введите ваш ответ..." autocomplete="off" autofocus required>
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">
+                            <i class="bi bi-check2-circle me-1"></i> Ответить
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 2. Обычная карточка (Самооценка) -->
+                <div th:unless="${card.typed}">
+                    <!-- Кнопка "Показать ответ" -->
+                    <button type="button" id="showBtn" class="btn btn-primary btn-lg px-5 py-3 fw-bold"
+                            onclick="document.getElementById('answerBlock').style.display='block';this.style.display='none';">
+                        <i class="bi bi-eye me-2"></i> Показать ответ
+                    </button>
+
+                    <!-- Блок ответа (Скрыт по умолчанию) -->
+                    <div id="answerBlock" style="display:none;" class="fade-in">
+                        <div class="border-top border-secondary border-opacity-25 pt-4 mt-2">
+                            <div class="text-light opacity-75 small text-uppercase mb-2">Правильный ответ:</div>
+                            <h4 class="text-info fw-semibold mb-5" th:text="${card.answer}">Правильный ответ</h4>
+
+                            <p class="text-light opacity-75 small fw-bold mb-3">НАСКОЛЬКО ХОРОШО ВЫ ПОМНИЛИ ОТВЕТ?</p>
+                            <form th:action="@{/study/answer}" method="post" class="d-flex justify-content-center gap-3 flex-wrap">
+                                <input type="hidden" name="cardId" th:value="${card.cardId}">
+
+                                <button type="submit" name="grade" value="FORGOT" class="btn btn-outline-danger px-4 py-2 flex-grow-1 flex-md-grow-0 fw-bold">
+                                    <i class="bi bi-x-circle d-block d-md-inline mb-1 mb-md-0 me-md-1"></i> Забыл
+                                </button>
+                                <button type="submit" name="grade" value="HARD" class="btn btn-outline-warning px-4 py-2 flex-grow-1 flex-md-grow-0 fw-bold">
+                                    <i class="bi bi-exclamation-circle d-block d-md-inline mb-1 mb-md-0 me-md-1"></i> Сложно
+                                </button>
+                                <button type="submit" name="grade" value="REMEMBERED" class="btn btn-outline-success px-4 py-2 flex-grow-1 flex-md-grow-0 fw-bold">
+                                    <i class="bi bi-check-circle d-block d-md-inline mb-1 mb-md-0 me-md-1"></i> Помню
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопка досрочного завершения -->
+            <div class="text-center mt-4">
+                <form th:action="@{/study/finish}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-link text-light opacity-75 text-decoration-none small">
+                        <i class="bi bi-stop-circle me-1"></i> Завершить сессию досрочно
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

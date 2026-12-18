@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Регистрация — Memorizer')}"></head>
+<body>
+
+<main class="container py-5 my-auto">
+    <div class="row justify-content-center">
+        <div class="col-11 col-sm-9 col-md-6 col-lg-5">
+            <div class="card p-4 p-md-5 border-0 shadow-lg">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex p-3 rounded-circle mb-3 auth-icon-wrapper">
+                        <i class="bi bi-person-plus fs-2" style="color: #c084fc;"></i>
+                    </div>
+                    <h2 class="fw-bold text-white mb-2">Регистрация</h2>
+                    <p class="auth-subtitle mb-0">Создайте аккаунт и начните обучение</p>
+                </div>
+
+                <!-- Ошибки валидации от контроллера, если они переданы -->
+                <div th:if="${error}" class="alert alert-danger bg-opacity-25 border-0 text-white mb-4">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <span th:text="${error}">Ошибка регистрации</span>
+                </div>
+
+                <form th:action="@{/register}" th:object="${registrationForm}" method="post">
+
+                    <!-- Глобальная ошибка (например, логин уже занят) -->
+                    <div class="alert border border-danger text-center mb-4 shadow-sm" th:if="${error != null}" style="background: rgba(239, 68, 68, 0.1) !important; color: #f87171 !important;">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> <span th:text="${error}"></span>
+                    </div>
+
+                    <!-- Имя пользователя -->
+                    <div class="mb-3 text-start">
+                        <label class="form-label auth-label">ИМЯ ПОЛЬЗОВАТЕЛЯ</label>
+                        <div class="auth-input-wrapper">
+                            <i class="bi bi-person auth-input-icon"></i>
+                            <input type="text" th:field="*{username}" class="form-control auth-input"
+                                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
+                                   placeholder="Придумайте логин" required autofocus autocomplete="username">
+                        </div>
+                        <div class="text-danger small mt-1 px-2" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3 text-start">
+                        <label class="form-label auth-label">EMAIL</label>
+                        <div class="auth-input-wrapper">
+                            <i class="bi bi-envelope auth-input-icon"></i>
+                            <input type="email" th:field="*{email}" class="form-control auth-input"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                   placeholder="name@example.com" required autocomplete="email">
+                        </div>
+                        <div class="text-danger small mt-1 px-2" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+
+                    <!-- Пароль -->
+                    <div class="mb-3 text-start">
+                        <label class="form-label auth-label">ПАРОЛЬ</label>
+                        <div class="auth-input-wrapper">
+                            <i class="bi bi-key auth-input-icon"></i>
+                            <input type="password" th:field="*{password}" class="form-control auth-input"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                                   placeholder="••••••••" required autocomplete="new-password">
+                        </div>
+                        <div class="text-danger small mt-1 px-2" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    </div>
+
+                    <!-- Повторите пароль (Этого поля не хватало) -->
+                    <div class="mb-4 text-start">
+                        <label class="form-label auth-label">ПОВТОРИТЕ ПАРОЛЬ</label>
+                        <div class="auth-input-wrapper">
+                            <i class="bi bi-shield-lock auth-input-icon"></i>
+                            <input type="password" th:field="*{confirmPassword}" class="form-control auth-input"
+                                   th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
+                                   placeholder="••••••••" required autocomplete="new-password">
+                        </div>
+                        <div class="text-danger small mt-1 px-2" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-3 mb-4">
+                        <i class="bi bi-check-lg me-2"></i> Создать аккаунт
+                    </button>
+
+                    <div class="text-center">
+                        <span class="auth-footer-text">Уже есть аккаунт? </span>
+                        <a th:href="@{/login}" class="auth-link fw-semibold">Войти</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

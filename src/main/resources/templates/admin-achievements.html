@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Управление достижениями — Memorizer')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container py-5">
+    <!-- Системные уведомления -->
+    <div class="alert alert-success bg-opacity-25 border-0 text-white mb-4 shadow-sm" th:if="${message}">
+        <i class="bi bi-check-circle-fill me-2 text-success"></i>
+        <span th:text="${message}">Успешно</span>
+    </div>
+    <div class="alert alert-danger bg-opacity-25 border-0 text-white mb-4 shadow-sm" th:if="${error}">
+        <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i>
+        <span th:text="${error}">Ошибка</span>
+    </div>
+
+    <!-- Шапка страницы -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold text-white mb-1"><i class="bi bi-trophy me-2 text-warning"></i>Достижения</h2>
+            <p class="text-muted mb-0" style="color: #ffffff !important">Управление геймификацией и наградами пользователей</p>
+        </div>
+        <a th:href="@{/admin/achievements/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Добавить достижение
+        </a>
+    </div>
+
+    <!-- Таблица достижений -->
+    <div class="card p-0 border-0 shadow-lg glass-panel mb-3 overflow-hidden" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 1rem;">
+        <div class="table-responsive">
+            <table class="table table-borderless align-middle m-0 text-white" style="--bs-table-bg: transparent; --bs-table-color: #e2e8f0;">
+                <thead style="background: rgba(0, 0, 0, 0.3); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                <tr>
+                    <th class="text-light opacity-75 py-3 px-4 fw-semibold small text-uppercase">Название и описание</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase">Условие</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase text-center">Порог</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase text-center">Получили</th>
+                    <th class="text-light opacity-75 py-3 px-4 fw-semibold small text-uppercase text-end">Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${achievements}" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">
+                    <td class="py-3 px-4">
+                        <div class="fw-bold text-white mb-1" th:text="${a.title}">Название</div>
+                        <div class="small" style="color: #94a3b8 !important;" th:text="${a.description}">Описание</div>
+                    </td>
+                    <td class="py-3">
+                        <span class="badge bg-secondary bg-opacity-25 border border-secondary" style="color: #06b6d4 !important;"
+                              th:text="${conditionLabels.get(a.conditionType.name())}">Условие</span>
+                    </td>
+                    <td class="text-center fw-bold py-3 fs-6" style="color: #e2e8f0 !important;" th:text="${a.threshold}">0</td>
+                    <td class="text-center fw-bold py-3 fs-6" style="color: #f59e0b !important;" th:text="${a.earnedCount}">0</td>
+                    <td class="text-end text-nowrap py-3 px-4">
+                        <div class="d-inline-flex gap-2 justify-content-end">
+                            <a class="btn btn-sm btn-outline-light opacity-75" th:href="@{/admin/achievements/{id}/edit(id=${a.id})}" title="Изменить">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form class="m-0" th:action="@{/admin/achievements/{id}/delete(id=${a.id})}" method="post"
+                                  onsubmit="return confirm('Удалить достижение? Оно пропадёт и у пользователей, которые его получили.')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Подсказка -->
+    <p class="small text-muted">
+        <i class="bi bi-info-circle me-1"></i> Достижения выдаются автоматически после сессии повторения, когда выполнено условие.
+    </p>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

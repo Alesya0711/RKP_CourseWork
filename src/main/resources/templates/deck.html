@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${deck.title} + ' — Memorizer')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container py-5">
+    <!-- Системные уведомления -->
+    <div class="alert alert-success bg-success bg-opacity-25 border-0 text-white mb-4 shadow-sm text-center" th:if="${message}">
+        <i class="bi bi-check-circle-fill me-2 text-success"></i>
+        <span th:text="${message}">Сообщение</span>
+    </div>
+
+    <!-- Верхняя информационная панель колоды -->
+    <div class="card p-4 p-md-5 mb-4 border-0 shadow-lg glass-panel d-flex flex-column gap-3"
+         style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <a th:href="@{/decks}" class="text-light opacity-75 text-decoration-none me-3 fw-semibold hover-white transition-all">
+                    <i class="bi bi-arrow-left me-1"></i> Ко всем колодам
+                </a>
+                <span class="badge bg-dark border border-secondary text-white" th:if="${deck.systemDeck}">Системная</span>
+                <span class="badge bg-success bg-opacity-25 text-success border border-success" th:if="${deck.publicDeck and !deck.systemDeck}">Публичная</span>
+            </div>
+
+            <h2 class="text-white fw-bold mb-2" th:text="${deck.title}">Колода</h2>
+            <p class="text-light opacity-75 mb-4" th:text="${deck.description != null ? deck.description : 'Без описания'}">Описание</p>
+
+            <div class="text-light opacity-75 small d-flex flex-wrap gap-4 pt-3 border-top border-secondary border-opacity-25">
+                <span><i class="bi bi-person me-1"></i> Автор: <b class="text-white fw-bold" th:text="${deck.ownerName}">user</b></span>
+                <span><i class="bi bi-card-text me-1"></i> Карточек в колоде: <b class="text-info fw-bold fs-6" th:text="${deck.cardCount}">0</b></span>
+            </div>
+        </div>
+
+        <!-- Действия с колодой (Подписка / Управление) -->
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <form th:unless="${deck.subscribed}" th:action="@{/decks/{id}/subscribe(id=${deck.id})}" method="post" class="m-0">
+                <button type="submit" class="btn btn-primary fw-bold">
+                    <i class="bi bi-plus-circle me-1"></i> Подписаться
+                </button>
+            </form>
+            <form th:if="${deck.subscribed}" th:action="@{/decks/{id}/unsubscribe(id=${deck.id})}" method="post" class="m-0"
+                  onsubmit="return confirm('Отписаться? Прогресс по этой колоде будет удалён.')">
+                <button type="submit" class="btn btn-outline-warning fw-bold">
+                    <i class="bi bi-dash-circle me-1"></i> Отписаться
+                </button>
+            </form>
+
+            <a class="btn btn-outline-light opacity-75 fw-bold" th:if="${manage}" th:href="@{/decks/{id}/edit(id=${deck.id})}">
+                <i class="bi bi-pencil me-1"></i> Изменить
+            </a>
+            <form th:if="${manage}" th:action="@{/decks/{id}/delete(id=${deck.id})}" method="post" class="m-0"
+                  onsubmit="return confirm('Удалить колоду вместе с карточками?')">
+                <button type="submit" class="btn btn-outline-danger fw-bold">
+                    <i class="bi bi-trash me-1"></i> Удалить
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Заголовок секции карточек -->
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-5">
+        <h3 class="text-white fw-bold mb-0">Карточки</h3>
+        <a class="btn btn-primary fw-bold" th:if="${manage}" th:href="@{/decks/{id}/cards/new(id=${deck.id})}">
+            <i class="bi bi-plus-lg me-1"></i> Добавить карточку
+        </a>
+    </div>
+
+    <!-- Заглушка при отсутствии карточек -->
+    <div class="alert alert-info bg-info bg-opacity-10 border border-info text-white p-4 text-center rounded-4" th:if="${#lists.isEmpty(cards)}">
+        <i class="bi bi-info-circle display-6 text-info mb-3 d-block"></i>
+        В этой колоде пока нет карточек.
+    </div>
+
+    <!-- Таблица карточек -->
+    <div class="card p-0 border-0 shadow-lg glass-panel mb-4 overflow-hidden" th:unless="${#lists.isEmpty(cards)}"
+         style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 1rem;">
+        <div class="table-responsive">
+            <!-- Добавлено --bs-table-bg: transparent для отключения белого фона Bootstrap -->
+            <table class="table table-borderless align-middle m-0 text-white" style="--bs-table-bg: transparent; --bs-table-color: #f8f9fa;">
+                <thead style="background: rgba(0, 0, 0, 0.3); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                <tr>
+                    <th class="text-light opacity-75 py-3 px-4 fw-semibold small text-uppercase">Вопрос</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase">Ответ</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase">Тип</th>
+                    <th class="text-light opacity-75 py-3 fw-semibold small text-uppercase">Теги</th>
+                    <th class="text-light opacity-75 py-3 px-4 fw-semibold small text-uppercase text-end">Действия</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${cards}" style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'">
+                    <td class="fw-bold text-white py-3 px-4" th:text="${c.question}">Вопрос</td>
+                    <td class="text-info py-3" th:text="${c.answer}">Ответ</td>
+                    <td class="py-3">
+                        <span class="badge bg-purple bg-opacity-25 border border-purple px-2 py-1" style="color: #c084fc; border-color: rgba(192, 132, 252, 0.3) !important;" th:text="${c.typeName}">Тип</span>
+                    </td>
+                    <td class="py-3">
+                        <span class="badge bg-dark border border-secondary text-light opacity-75 me-1 px-2 py-1" th:each="t : ${c.tags}" th:text="${t}">тег</span>
+                    </td>
+                    <td class="text-nowrap text-end py-3 px-4">
+                        <div class="d-inline-flex gap-2 justify-content-end">
+                            <!-- Звезда избранного -->
+                            <form class="m-0" th:action="@{/cards/{id}/favorite(id=${c.id})}" method="post">
+                                <button type="submit" class="btn btn-sm"
+                                        th:classappend="${c.favorite} ? 'btn-warning' : 'btn-outline-light opacity-50'"
+                                        title="В избранное">
+                                    <i class="bi" th:classappend="${c.favorite} ? 'bi-star-fill text-dark' : 'bi-star'"></i>
+                                </button>
+                            </form>
+
+                            <!-- Кнопки изменения и удаления -->
+                            <a class="btn btn-sm btn-outline-light opacity-75" th:if="${manage}" th:href="@{/cards/{id}/edit(id=${c.id})}" title="Изменить">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form class="m-0" th:if="${manage}" th:action="@{/cards/{id}/delete(id=${c.id})}" method="post"
+                                  onsubmit="return confirm('Удалить карточку?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

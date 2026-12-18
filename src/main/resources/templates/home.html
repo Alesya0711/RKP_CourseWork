@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Главная — Memorizer')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container py-5 my-auto">
+    <!-- Системные уведомления -->
+    <div class="alert alert-success bg-opacity-25 border-0 text-white mb-4 shadow-sm" th:if="${message}">
+        <i class="bi bi-check-circle-fill me-2 text-success"></i>
+        <span th:text="${message}">Сообщение</span>
+    </div>
+
+    <div class="row align-items-center g-5 py-4">
+        <!-- Левая колонка: Приветствие и кнопки действий -->
+        <div class="col-lg-7">
+            <!-- Индикатор роли -->
+            <span class="badge mb-3 px-3 py-2" th:if="${admin}" style="background: rgba(244, 63, 94, 0.2); border: 1px solid rgba(244, 63, 94, 0.4); color: #fb7185;">
+                    <i class="bi bi-shield-lock-fill me-1"></i> Режим администратора
+                </span>
+            <span class="badge mb-3 px-3 py-2" th:unless="${admin}" style="background: rgba(147, 51, 234, 0.2); border: 1px solid rgba(168, 85, 247, 0.4); color: #c084fc;">
+                    <i class="bi bi-person-check-fill me-1"></i> Авторизованный пользователь
+                </span>
+
+            <h1 class="display-4 fw-bold mb-3 text-white">
+                Здравствуйте,<br>
+                <span style="background: linear-gradient(135deg, #818cf8, #c084fc, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" th:text="${username}">
+                        User
+                    </span>!
+            </h1>
+            <p class="lead text-secondary mb-4" style="max-width: 580px;">
+                Добро пожаловать в панель управления обучением. Выберите действие, чтобы продолжить работу с карточками.
+            </p>
+
+            <!-- Основные кнопки -->
+            <div class="d-flex flex-wrap gap-3">
+                <a th:href="@{/study}" class="btn btn-primary btn-lg px-4 py-2 shadow">
+                    <i class="bi bi-play-fill fs-5 me-1"></i> Начать повторение
+                </a>
+                <a th:href="@{/decks}" class="btn btn-outline-secondary btn-lg px-4 py-2">
+                    <i class="bi bi-collection me-1"></i> Мои колоды
+                </a>
+            </div>
+
+            <!-- Второстепенные кнопки -->
+            <div class="d-flex flex-wrap gap-2 mt-4 pt-4 border-top border-secondary border-opacity-25" style="max-width: 580px;">
+                <a class="btn btn-outline-secondary btn-sm" th:href="@{/decks/public}"><i class="bi bi-globe me-1"></i> Публичные колоды</a>
+                <a class="btn btn-outline-secondary btn-sm" th:href="@{/favorites}"><i class="bi bi-star-fill text-warning me-1"></i> Избранное</a>
+                <a class="btn btn-outline-secondary btn-sm" th:href="@{/profile}"><i class="bi bi-person-circle me-1"></i> Профиль</a>
+            </div>
+        </div>
+
+        <!-- Правая колонка: Декоративные информационные виджеты -->
+        <div class="col-lg-5">
+            <!-- Карточка 1: Интервальное повторение -->
+            <div class="card p-4 mb-3 border-0 shadow-lg glass-panel" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-3 rounded-4" style="background: rgba(79, 70, 229, 0.3); border: 1px solid rgba(99, 102, 241, 0.5);">
+                        <i class="bi bi-cpu fs-3 text-info"></i>
+                    </div>
+                    <div>
+                        <h5 class="text-white fw-bold mb-1">Интервальное повторение</h5>
+                        <p class="text-light opacity-75 small mb-0">Алгоритм подберет карточки, которые вы готовы забыть именно сегодня.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 2: Геймификация -->
+            <div class="card p-4 border-0 shadow-lg glass-panel" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-3 rounded-4" style="background: rgba(244, 63, 94, 0.3); border: 1px solid rgba(244, 63, 94, 0.5);">
+                        <i class="bi bi-trophy fs-3 text-rose" style="color: #fb7185;"></i>
+                    </div>
+                    <div>
+                        <h5 class="text-white fw-bold mb-1">Геймификация</h5>
+                        <p class="text-light opacity-75 small mb-0">Следите за прогрессом в профиле, зарабатывайте опыт и достижения.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

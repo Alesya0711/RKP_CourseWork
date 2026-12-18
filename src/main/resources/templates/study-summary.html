@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Итоги сессии — Memorizer')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container py-5 my-auto">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <!-- Системные уведомления -->
+            <!-- Системные уведомления -->
+            <div class="alert alert-success bg-success bg-opacity-25 border-0 text-white mb-3 shadow-sm text-center" th:if="${message}" th:text="${message}"></div>
+            <div class="alert border-0 text-white mb-4 shadow-sm text-center" th:if="${lastResultText}"
+                 th:classappend="${lastResultOk} ? 'alert-success bg-success bg-opacity-25' : 'alert-warning bg-warning bg-opacity-25 text-dark'">
+                <span th:text="${lastResultText}">Результат</span>
+            </div>
+
+            <div class="card p-4 p-md-5 border-0 text-center shadow-lg glass-panel">
+
+                <!-- Если сессия пустая -->
+                <div th:if="${summary.answered == 0}">
+                    <div class="d-inline-flex p-3 rounded-circle mb-3 mx-auto" style="background: rgba(100, 116, 139, 0.2); border: 1px solid rgba(100, 116, 139, 0.4);">
+                        <i class="bi bi-dash-circle display-4 text-secondary"></i>
+                    </div>
+                    <h3 class="text-white fw-bold mb-2">Сессия отменена</h3>
+                    <p class="text-muted mb-4" style="color: #ffffff !important">Вы не ответили ни на одну карточку, поэтому прогресс сессии не был сохранен.</p>
+                </div>
+
+                <!-- Если сессия успешна -->
+                <div th:unless="${summary.answered == 0}">
+                    <div class="d-inline-flex p-3 rounded-circle mb-3 mx-auto" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3);">
+                        <i class="bi bi-check2-all display-4 text-success"></i>
+                    </div>
+
+                    <h2 class="text-white fw-bold mb-1">Отличная работа!</h2>
+                    <p class="text-muted mb-4" style="color: #ffffff !important">Интервалы памяти обновлены. Вот ваши результаты:</p>
+
+                    <!-- Сетка метрик -->
+                    <div class="row g-3 mb-4">
+                        <!-- Карточек -->
+                        <div class="col-6 col-md-3">
+                            <div class="glass-panel p-3 h-100" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+                                <small class="text-light opacity-75 d-block mb-1 fw-bold" style="font-size: 0.75rem;">ОТВЕЧЕНО</small>
+                                <h3 class="text-white fw-bold mb-0" th:text="${summary.answered}">0</h3>
+                            </div>
+                        </div>
+                        <!-- Точность -->
+                        <div class="col-6 col-md-3">
+                            <div class="glass-panel p-3 h-100" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+                                <small class="text-light opacity-75 d-block mb-1 fw-bold" style="font-size: 0.75rem;">ТОЧНОСТЬ</small>
+                                <h3 class="text-info fw-bold mb-0">
+                                    <span th:text="${summary.correct * 100 / summary.answered}">0</span><span class="fs-5">%</span>
+                                </h3>
+                            </div>
+                        </div>
+                        <!-- Опыт -->
+                        <div class="col-6 col-md-3">
+                            <div class="glass-panel p-3 h-100" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+                                <small class="text-light opacity-75 d-block mb-1 fw-bold" style="font-size: 0.75rem;">ОПЫТ</small>
+                                <h3 class="text-purple fw-bold mb-0" style="color: #c084fc;">+<span th:text="${summary.xpEarned}">0</span></h3>
+                            </div>
+                        </div>
+                        <!-- Серия -->
+                        <div class="col-6 col-md-3">
+                            <div class="glass-panel p-3 h-100" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+                                <small class="text-light opacity-75 d-block mb-1 fw-bold" style="font-size: 0.75rem;">СЕРИЯ (ДНЕЙ)</small>
+                                <h3 class="text-warning fw-bold mb-0"><i class="bi bi-fire fs-5 me-1"></i><span th:text="${summary.streak}">0</span></h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Блок ачивок (если есть) -->
+                    <div class="alert text-start mb-4 shadow-sm" th:if="${!#lists.isEmpty(summary.newAchievements)}"
+                         style="background: rgba(245, 158, 11, 0.15) !important; border: 1px solid rgba(245, 158, 11, 0.3) !important; border-radius: 12px;">
+                        <h6 class="fw-bold mb-2" style="color: #fcd34d !important;">
+                            <i class="bi bi-trophy-fill me-2"></i>Новые достижения!
+                        </h6>
+                        <ul class="mb-0 small" style="color: #e2e8f0 !important;">
+                            <li th:each="a : ${summary.newAchievements}" th:text="${a}">Достижение</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Кнопки действий -->
+                <div class="d-flex gap-3 justify-content-center mt-2 border-top border-secondary border-opacity-25 pt-4">
+                    <a th:href="@{/profile}" class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-person-circle me-1"></i> Профиль
+                    </a>
+                    <a th:href="@{/study}" class="btn btn-primary px-4">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Ещё раз
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>

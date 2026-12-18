@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:color="http://www.w3.org/1999/xhtml">
+<head th:replace="~{fragments :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card p-4 p-md-5 border-0 shadow-lg glass-panel">
+                <!-- Заголовок формы -->
+                <div class="d-flex align-items-center mb-4">
+                    <div class="p-3 rounded-circle me-3" style="background: rgba(6, 182, 212, 0.15); border: 1px solid rgba(6, 182, 212, 0.3);">
+                        <i class="bi bi-collection fs-3 text-info"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-white mb-0" th:text="${pageTitle}">Колода</h3>
+                        <p class="text-muted small mb-0" style="color: #ffffff !important">Настройка параметров набора карточек</p>
+                    </div>
+                </div>
+
+                <!-- Форма -->
+                <form th:action="@{${formAction}}" th:object="${form}" method="post" novalidate>
+
+                    <div class="mb-3 text-start">
+                        <label for="title" class="form-label text-muted small fw-semibold" style="color: #ffffff !important">НАЗВАНИЕ</label>
+                        <input type="text" id="title" th:field="*{title}" class="form-control" maxlength="100" required
+                               placeholder="Например: Неправильные глаголы"
+                               th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                    </div>
+
+                    <div class="mb-4 text-start">
+                        <label for="description" class="form-label text-muted small fw-semibold" style="color: #ffffff !important">ОПИСАНИЕ</label>
+                        <textarea id="description" th:field="*{description}" class="form-control" rows="3"
+                                  placeholder="Краткое описание содержимого..."></textarea>
+                    </div>
+
+                    <div class="form-check form-switch mb-3 text-start">
+                        <input class="form-check-input" type="checkbox" role="switch" id="publicDeck" th:field="*{publicDeck}">
+                        <label class="form-check-label text-purple" style="color: #c084fc;" for="publicDeck">
+                            Публичная колода <span class="small text-secondary">(её увидят другие пользователи)</span>
+                        </label>
+                    </div>
+
+                    <div class="form-check form-switch mb-4 text-start" th:if="${admin}">
+                        <input class="form-check-input border-purple" type="checkbox" role="switch" id="systemDeck" th:field="*{systemDeck}">
+                        <label class="form-check-label text-purple" style="color: #c084fc;" for="systemDeck">
+                            Системная колода <span class="small text-secondary">(публикуется от имени администратора)</span>
+                        </label>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-3 pt-3 border-top border-secondary border-opacity-25">
+                        <!-- Заменили th:href="@{/decks}" на универсальный возврат -->
+                        <a href="javascript:history.back()" class="btn btn-outline-secondary px-4">Отмена</a>
+
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check2-circle me-1"></i> Сохранить
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments :: footer}"></div>
+<div th:replace="~{fragments :: scripts}"></div>
+</body>
+</html>
